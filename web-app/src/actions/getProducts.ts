@@ -1,7 +1,10 @@
 import { supabaseAdmin } from "@/lib/db";
 import { Product } from "@/types";
+import { mockProducts, useMockData } from "@/lib/mockProducts";
 
 export async function getProducts(): Promise<Product[]> {
+    if (useMockData) return mockProducts;
+
     try {
         const { data: items, error } = await supabaseAdmin
             .from('products')

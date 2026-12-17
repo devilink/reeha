@@ -3,11 +3,12 @@
 import { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Instagram, Facebook, MessageCircle } from "lucide-react";
+import { Search, Instagram, Facebook, MessageCircle, ChevronDown } from "lucide-react";
 import { Product } from "@/types";
 import CompactAddToCartButton from "./CompactAddToCartButton";
 import CompactBuyNowButton from "./CompactBuyNowButton";
 import WishlistButton from "./WishlistButton";
+import { getStatusKey, getStatusLabel, getStatusColor, STATUS_FILTER_OPTIONS, StatusFilter } from "@/lib/productStatus";
 
 interface ShopClientProps {
     initialProducts: Product[];
@@ -18,13 +19,15 @@ const COMMON_WHATSAPP_NUMBER = "919773577782";
 
 export default function ShopClient({ initialProducts }: ShopClientProps) {
     const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
     const [currentPage, setCurrentPage] = useState(1);
 
     const filteredProducts = useMemo(() => {
         return initialProducts.filter((product) =>
-            product.name.toLowerCase().includes(searchTerm.toLowerCase())
+            product.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
+            (statusFilter === "all" || getStatusKey(product.status) === statusFilter)
         );
-    }, [initialProducts, searchTerm]);
+    }, [initialProducts, searchTerm, statusFilter]);
 
     const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
 
@@ -54,9 +57,10 @@ export default function ShopClient({ initialProducts }: ShopClientProps) {
                     techniques meet a contemporary, bohemian spirit appealing across ages and styles.
                 </p>
 
-                {/* Search Bar & Tabs */}
+                {/* Search Bar & Status Filter */}
                 <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12 border-b border-gray-300 pb-6">
-                    <div className="w-full md:w-1/3 relative text-[#1a1a1a]">
+                    <div className="w-full md:w-auto flex flex-col sm:flex-row gap-3">
+                    <div className="w-full sm:w-80 relative text-[#1a1a1a]">
                         <input
                             type="text"
                             placeholder="Search product name or material..."
@@ -66,8 +70,24 @@ export default function ShopClient({ initialProducts }: ShopClientProps) {
                         />
                         <Search className="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-gray-500" />
                     </div>
+                    <div className="w-full sm:w-56 relative text-[#1a1a1a]">
+                        <select
+                            aria-label="Filter by availability"
+                            className="w-full appearance-none bg-white border border-gray-300 pl-5 pr-10 py-3 text-sm focus:outline-none focus:border-[#d4af37] transition-colors cursor-pointer"
+                            value={statusFilter}
+                            onChange={(e) => {
+                                setStatusFilter(e.target.value as StatusFilter);
+                                setCurrentPage(1);
+                            }}
+                        >
+                            {STATUS_FILTER_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                            ))}
+                        </select>
+                        <ChevronDown className="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                    </div>
+                    </div>
                     {/* Add Category Tabs here if needed later (like in Shop.html) */}
-                    <div className="flex flex-wrap justify-center md:justify-end gap-3 w-full md:w-2/3"></div>
                 </div>
 
                 {/* Product Grid */}
@@ -109,9 +129,9 @@ export default function ShopClient({ initialProducts }: ShopClientProps) {
 
                             {/* Status logic mimicking Shop.html markup */}
                             <div className="mb-3 h-4">
-                                {product.status && product.status !== 'Available' && (
-                                    <p className={`text-xs font-bold uppercase tracking-wide ${product.status === 'Unavailable' ? 'text-red-500' : 'text-[#d4af37]'}`}>
-                                        {product.status}
+                                {getStatusLabel(product.status) && (
+                                    <p className={`text-xs font-bold uppercase tracking-wide ${getStatusColor(product.status)}`}>
+                                        {getStatusLabel(product.status)}
                                     </p>
                                 )}
                             </div>

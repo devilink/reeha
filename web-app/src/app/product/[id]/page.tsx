@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import AuthLayout from "../../(auth)/layout";
+import { getStatusLabel, getStatusColor } from "@/lib/productStatus";
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -42,9 +43,9 @@ export default async function ProductPage({ params }: PageProps) {
                 {/* Info Section */}
                 <div className="flex flex-col justify-center">
                     <h1 className="text-4xl md:text-5xl font-serif text-brand-dark mb-4">{product.name}</h1>
-                    {product.status && product.status !== 'Available' && (
-                        <p className={`text-sm font-bold uppercase tracking-wide mb-2 ${product.status === 'Unavailable' ? 'text-red-500' : 'text-[#d4af37]'}`}>
-                            {product.status}
+                    {getStatusLabel(product.status) && (
+                        <p className={`text-sm font-bold uppercase tracking-wide mb-2 ${getStatusColor(product.status)}`}>
+                            {getStatusLabel(product.status)}
                         </p>
                     )}
                     <p className="text-2xl font-bold text-brand-gold mb-8">₹{product.price}</p>
